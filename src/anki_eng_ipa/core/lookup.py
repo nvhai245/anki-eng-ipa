@@ -134,12 +134,15 @@ def build_word_info(query: str, entries: Entries, *, untagged_fallback: bool = T
 def lookup(word: str, sources: Sequence[Source], *, untagged_fallback: bool = True) -> Optional[WordInfo]:
     """Look ``word`` up in each source in turn; first hit wins.
 
+    Source-major order: every spelling variant ("Record", "record") is tried
+    in the local DB before any network request is made.
+
     Errors from a source (e.g. network down) are re-raised only if no other
     source finds the word.
     """
     errors: list[Exception] = []
-    for cand in candidates(word):
-        for src in sources:
+    for src in sources:
+        for cand in candidates(word):
             try:
                 entries = src.fetch(cand)
             except Exception as exc:  # noqa: BLE001 - surface later if nothing else works

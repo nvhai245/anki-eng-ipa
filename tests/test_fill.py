@@ -158,7 +158,10 @@ def test_polite_get_does_not_retry_404(no_sleep):
 def test_polite_get_spaces_requests(monkeypatch, no_sleep):
     now = [100.0]
     monkeypatch.setattr(fill, "_clock", lambda: now[0])
-    monkeypatch.setattr(fill, "_last_request", -1e9)
-    fill.polite_get(lambda u: (200, b""), "a")
-    fill.polite_get(lambda u: (200, b""), "b")  # same instant -> must wait
+    monkeypatch.setattr(fill, "_last_request", {})
+    ok = lambda u: (200, b"")  # noqa: E731
+    fill.polite_get(ok, "https://kaikki.org/a")
+    fill.polite_get(ok, "https://upload.wikimedia.org/b")  # other host: no wait
+    assert no_sleep == []
+    fill.polite_get(ok, "https://kaikki.org/c")  # same host, same instant -> must wait
     assert no_sleep == [fill.MIN_INTERVAL]

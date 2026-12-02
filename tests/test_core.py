@@ -191,3 +191,21 @@ def test_compact_drops_other_accents(fixture_source):
     for e in fixture_source.fetch("water"):
         assert all(audio_accent(a) in (US, UK) for a in e["audio"])
         assert all("mp3" not in a for a in e["audio"])
+
+
+def test_local_db_tried_with_all_spellings_before_online(fixture_source):
+    class Online:
+        name = "online"
+
+        def __init__(self):
+            self.calls = []
+
+        def fetch(self, word):
+            self.calls.append(word)
+            return []
+
+    on = Online()
+    assert lookup("Record", [fixture_source, on]).word == "record"
+    assert on.calls == []  # found locally as "record": no network request
+    lookup("xyzzyqq", [fixture_source, on])
+    assert on.calls == ["xyzzyqq", "Xyzzyqq"]  # only when the DB has nothing

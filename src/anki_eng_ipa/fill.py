@@ -58,7 +58,8 @@ def get_sources(cfg: Config, user_files: Path) -> list[Source]:
             out.append(_db)
     if cfg.online_lookup:
         if _online is None:
-            _online = KaikkiOnline(http_get_factory(cfg.request_timeout))
+            raw_get = http_get_factory(cfg.request_timeout)
+            _online = KaikkiOnline(lambda url: polite_get(raw_get, url))
         out.append(_online)
     return out
 
@@ -70,25 +71,30 @@ def reset_sources() -> None:
     _db = None
 
 
-# Wikimedia answers bursts of requests with HTTP 429, so space them out and
-# back off on 429/5xx. Shared across threads (editor + bulk can overlap).
-MIN_INTERVAL = 1.0  # seconds between audio requests (0.5s still triggered 429s)
+# Both kaikki.org and Wikimedia answer bursts of requests with HTTP 429, so
+# space requests to each host out and back off on 429/5xx. Shared across
+# threads (editor + bulk can overlap); each host has its own clock.
+MIN_INTERVAL = 1.0  # seconds between requests to one host (0.5s still triggered 429s)
 RETRIES = 3  # extra attempts after a 429/5xx; waits 2s, 4s, 8s
 _sleep: Callable[[float], None] = time.sleep
 _clock: Callable[[], float] = time.monotonic
 _throttle_lock = threading.Lock()
-_last_request = -1e9
+_last_request: dict[str, float] = {}  # host -> time of last request
+
+
+def _host(url: str) -> str:
+    return url.split("/")[2] if "://" in url else url
 
 
 def polite_get(get: HttpGet, url: str) -> tuple[int, bytes]:
-    global _last_request
+    host = _host(url)
     status, body = 0, b""
     for attempt in range(RETRIES + 1):
         with _throttle_lock:
-            wait = _last_request + MIN_INTERVAL - _clock()
+            wait = _last_request.get(host, -1e9) + MIN_INTERVAL - _clock()
             if wait > 0:
                 _sleep(wait)
-            _last_request = _clock()
+            _last_request[host] = _clock()
         status, body = get(url)
         if status != 429 and status < 500:
             return status, body
