@@ -164,9 +164,16 @@ def _pick_audio(info: WordInfo, accent: str, cfg: Config) -> list[Audio]:
 
 # ------------------------------------------------------------------- prepare
 
+AUDIO_KEYS = ("audio_us", "audio_uk")
+
+
 def prepare(word: str, needed: Sequence[str], cfg: Config, sources: Sequence[Source],
-            media_have: Callable[[str], bool], http_get: Optional[HttpGet] = None) -> FillResult:
+            media_have: Callable[[str], bool], http_get: Optional[HttpGet] = None,
+            *, audio: bool = True) -> FillResult:
     """Look up ``word`` and build field values for the ``needed`` targets.
+
+    With ``audio=False`` only the text fields are built (instant with the
+    offline DB); call ``fetch_audio`` later for the recordings.
 
     Safe to call off the main thread. Network failures are recorded in
     ``errors`` rather than raised, except when the lookup itself fails.
@@ -191,6 +198,18 @@ def prepare(word: str, needed: Sequence[str], cfg: Config, sources: Sequence[Sou
         if key in renderers:
             res.text[key] = renderers[key]()
 
+    if audio:
+        fetch_audio(res, needed, cfg, media_have, http_get)
+    return res
+
+
+def fetch_audio(res: FillResult, needed: Sequence[str], cfg: Config,
+                media_have: Callable[[str], bool], http_get: Optional[HttpGet] = None) -> FillResult:
+    """Download the recordings for a looked-up word into ``res.audio`` (slow:
+    network, throttled). Safe to call off the main thread."""
+    info, word = res.info, res.word
+    if info is None:
+        return res
     get = http_get
     for key, accent in (("audio_us", US), ("audio_uk", UK)):
         if key not in needed:

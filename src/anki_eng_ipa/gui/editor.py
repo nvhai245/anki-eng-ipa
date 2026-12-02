@@ -32,6 +32,7 @@ SHORTCUT = "Ctrl+Alt+E"
 
 _editors: "weakref.WeakSet[Any]" = weakref.WeakSet()
 _in_flight: set[tuple[int, str]] = set()  # (id(note), word) currently being looked up
+_audio_pending: set[int] = set()  # id(note) whose recordings are still downloading
 
 
 def _editor_for(note: Note) -> Optional[Any]:
@@ -70,45 +71,79 @@ def fill_in_editor(editor: Any, note: Note, *, force: bool, quiet: bool) -> None
         return
     _in_flight.add(key)
     media_have = mw.col.media.have
+    audio_needed = [k for k in needed if k in fill.AUDIO_KEYS]
 
-    def task() -> fill.FillResult:
-        return fill.prepare(word, needed, cfg, srcs, media_have)
-
-    def done(fut) -> None:
-        _in_flight.discard(key)
-        try:
-            res: fill.FillResult = fut.result()
-        except Exception as exc:  # noqa: BLE001
-            notify(f"lookup of “{word}” failed: {exc}", period=5000)
-            return
-        if not res.found:
-            notify(f"“{word}” was not found.")
-            return
+    def word_unchanged() -> bool:
         # The user may have changed the word while we were busy.
-        if fill.source_word(note_fields(note), profile) != word:
-            return
-        changes = fill.apply(note_fields(note), profile, res, mw.col.media.write_data)
-        if res.errors:
-            notify("some audio could not be downloaded:<br>" + summarize_errors(res.errors), period=6000)
-        if not changes:
-            return
+        return fill.source_word(note_fields(note), profile) == word
+
+    def write(changes: dict[str, str]) -> None:
         for fname, value in changes.items():
             note[fname] = value
-        still_showing = getattr(editor, "note", None) is note
 
         def reload(_=None) -> None:
             if getattr(editor, "note", None) is note:
                 editor.loadNoteKeepingFocus()
 
         if note.id:
-            # Existing note: save it (undoable), then refresh the editor.
+            # Existing note (or one already added): save it, then refresh the editor.
             CollectionOp(parent=editor.widget, op=lambda col: col.update_note(note)) \
                 .success(reload).run_in_background(initiator=editor)
-        elif still_showing:
+        else:
             # Add window: the note is saved when the user clicks Add.
             reload()
 
-    mw.taskman.run_in_background(task, done)
+    # Step 1: text fields (offline DB: instant) -------------------------------
+    def text_task() -> fill.FillResult:
+        return fill.prepare(word, needed, cfg, srcs, media_have, audio=False)
+
+    def text_done(fut) -> None:
+        try:
+            res: fill.FillResult = fut.result()
+        except Exception as exc:  # noqa: BLE001
+            _in_flight.discard(key)
+            notify(f"lookup of “{word}” failed: {exc}", period=5000)
+            return
+        if not res.found:
+            _in_flight.discard(key)
+            notify(f"“{word}” was not found.")
+            return
+        if not word_unchanged():
+            _in_flight.discard(key)
+            return
+        changes = fill.apply(note_fields(note), profile, res, mw.col.media.write_data)
+        if changes:
+            write(changes)
+        if not audio_needed:
+            _in_flight.discard(key)
+            return
+        # Step 2: recordings (network, throttled) ------------------------------
+        _audio_pending.add(id(note))
+        mw.taskman.run_in_background(
+            lambda: fill.fetch_audio(res, audio_needed, cfg, media_have),
+            audio_done, uses_collection=False)
+
+    def audio_done(fut) -> None:
+        _in_flight.discard(key)
+        _audio_pending.discard(id(note))
+        try:
+            res: fill.FillResult = fut.result()
+        except Exception as exc:  # noqa: BLE001
+            notify(f"audio for “{word}” failed: {exc}", period=5000)
+            return
+        if res.errors:
+            notify("some audio could not be downloaded:<br>" + summarize_errors(res.errors), period=6000)
+        if not word_unchanged():
+            return
+        # Don't clobber audio the user added by hand in the meantime.
+        still_empty = fill.needed_targets(note_fields(note), profile, overwrite=force or cfg.overwrite_existing)
+        res.text = {}
+        res.audio = {k: v for k, v in res.audio.items() if k in still_empty}
+        changes = fill.apply(note_fields(note), profile, res, mw.col.media.write_data)
+        if changes:
+            write(changes)
+
+    mw.taskman.run_in_background(text_task, text_done)
 
 
 # ------------------------------------------------------------------ hooks
@@ -201,6 +236,10 @@ def on_note_will_be_added(col, note: Note, deck_id) -> None:
             return
         fields = note_fields(note)
         needed = fill.needed_targets(fields, profile, overwrite=False)
+        if id(note) in _audio_pending:
+            # The editor is still downloading these; it saves them to the
+            # note once it has been added. Don't block Add downloading twice.
+            needed = [k for k in needed if k not in fill.AUDIO_KEYS]
         word = fill.source_word(fields, profile)
         if not needed or not word:
             return
