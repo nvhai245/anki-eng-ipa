@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+src/anki_eng_ipa/user_files/
+src/anki_eng_ipa/meta.json
+*.sqlite
+*.jsonl.gz

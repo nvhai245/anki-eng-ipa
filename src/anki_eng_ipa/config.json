@@ -1,0 +1,31 @@
+{
+    "profiles": [
+        {
+            "name": "English Vocab (IPA)",
+            "note_type": "English Vocab (IPA)",
+            "source": "Word",
+            "ipa_us": "IPA_US",
+            "ipa_uk": "IPA_UK",
+            "audio_us": "Audio_US",
+            "audio_uk": "Audio_UK",
+            "syllables": "Syllables",
+            "pos": "POS",
+            "definition": "Definition"
+        }
+    ],
+    "auto_fill_on_focus_lost": true,
+    "fill_on_add": true,
+    "overwrite_existing": false,
+    "homograph_mode": "all",
+    "max_ipa_variants": 1,
+    "ipa_brackets": "keep",
+    "highlight_stress": true,
+    "max_glosses": 3,
+    "audio_per_pronunciation": true,
+    "untagged_ipa_for_both": true,
+    "use_local_db": true,
+    "online_lookup": true,
+    "db_url": "https://github.com/nvhai245/anki-eng-ipa/releases/latest/download/en_pron.sqlite.gz",
+    "db_offer_done": false,
+    "request_timeout": 10
+}

@@ -1,0 +1,30 @@
+**Tip:** *Tools → English IPA → Settings…* gives you a form for all of this.
+
+### Profiles
+Each profile maps a note type to fields. A profile applies when the note type's name **contains** `note_type` (case-insensitive) and the note has the `source` field. Set a target to `""` to skip it. Fields that aren't mapped, such as your **Notes** field, are never touched.
+
+| key | filled with |
+|---|---|
+| `source` | the field you type the word into |
+| `ipa_us` / `ipa_uk` | General American / Received Pronunciation IPA |
+| `audio_us` / `audio_uk` | `[sound:…]` recordings from Wikimedia Commons |
+| `syllables` | `pro·nun·ci·a·tion`, with the stressed syllable in bold |
+| `pos` | parts of speech |
+| `definition` | short definitions, grouped by part of speech |
+
+### Options
+- `auto_fill_on_focus_lost`: fill when you leave the source field.
+- `fill_on_add`: when a note is added, fill any targets still empty. This covers the experimental editor and AnkiConnect.
+- `overwrite_existing`: replace fields that already have content. The toolbar button always regenerates.
+- `homograph_mode`: `"all"` lists every pronunciation with a part-of-speech label (e.g. *record* n. /ˈɹɛk.ɚd/, v. /ɹɪˈkɔɹd/). `"first"` keeps only the first one.
+- `max_ipa_variants`: number of alternative transcriptions per accent.
+- `ipa_brackets`: `"keep"`, `"slashes"` or `"strip"`.
+- `highlight_stress`: bold the stressed syllable. This only happens when the IPA and the syllables line up.
+- `max_glosses`: number of definitions per part of speech.
+- `audio_per_pronunciation`: one recording per distinct pronunciation, so *record* gets both the noun and the verb.
+- `untagged_ipa_for_both`: use IPA with no accent label for both US and UK.
+- `use_local_db`: use the offline database if it's installed (`user_files/en_pron.sqlite`).
+- `online_lookup`: look words up at kaikki.org.
+- `db_url`: where *Download offline database* gets the file from (this repo's latest GitHub release).
+- `db_offer_done`: set to `true` once the first-run download prompt has been shown.
+- `request_timeout`: network timeout in seconds.
