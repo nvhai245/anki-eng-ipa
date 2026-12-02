@@ -18,7 +18,9 @@ Homographs are handled: *record*, *read* (/ɹiːd/ vs past tense /ɹɛd/), *live
 **Documentation:** [User manual](docs/USER_MANUAL.md) · [AnkiWeb listing text](docs/ANKIWEB_LISTING.md)
 
 ## Install
-Download `anki_eng_ipa.ankiaddon` from the [latest release](https://github.com/nvhai245/anki-eng-ipa/releases/latest), then in Anki use *Tools → Add-ons → Install from file…* and restart Anki.
+**From AnkiWeb:** in Anki, *Tools → Add-ons → Get Add-ons…* and enter the code **1251795769** ([AnkiWeb page](https://ankiweb.net/shared/info/1251795769)), then restart Anki.
+
+**From GitHub:** download `anki_eng_ipa.ankiaddon` from the [latest release](https://github.com/nvhai245/anki-eng-ipa/releases/latest), then in Anki use *Tools → Add-ons → Install from file…* and restart Anki.
 
 ## Usage
 1. On first start, the add-on creates an **"English Vocab (IPA)"** note type (once; if you delete it, it isn't re-created, but *Tools → English IPA → Create / update note type* brings it back). Alternatively, map your own note type under *Settings → Profiles*.

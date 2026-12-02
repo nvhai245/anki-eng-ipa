@@ -7,7 +7,7 @@ Copy-paste material for the upload form at <https://ankiweb.net/shared/upload> (
 1. Build the package: `scripts/package.sh` → `dist/anki_eng_ipa.ankiaddon` (or take it from the [latest GitHub release](https://github.com/nvhai245/anki-eng-ipa/releases/latest)).
 2. Make sure `src/anki_eng_ipa/manifest.json` has the version you want to publish.
 3. Open the upload page, fill in the form with the values below, and attach the `.ankiaddon`.
-4. After the first upload AnkiWeb assigns the add-on a numeric **code**. Add it to the README and `docs/USER_MANUAL.md` ("Install → From AnkiWeb").
+4. AnkiWeb assigned this add-on the code **1251795769** (https://ankiweb.net/shared/info/1251795769); it's already in the README and `docs/USER_MANUAL.md`.
 5. For each new version: bump `human_version`, run `scripts/package.sh`, and upload the new file to the **same** listing (*Shared Items → your add-on → Edit*).
 
 The offline database is **not** inside the add-on. The add-on downloads it from this repo's GitHub releases, so keep a release with `en_pron.sqlite.gz` attached (the "latest" release must always contain it).

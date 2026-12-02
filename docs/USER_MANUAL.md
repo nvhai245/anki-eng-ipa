@@ -21,7 +21,7 @@ Developed and tested with Anki 26.09 on Linux. The add-on declares Anki 25.09 as
 
 ## 1. Install
 
-**From AnkiWeb:** in Anki, open *Tools → Add-ons → Get Add-ons…*, paste the add-on code from its AnkiWeb page, click OK, and restart Anki.
+**From AnkiWeb:** in Anki, open *Tools → Add-ons → Get Add-ons…*, enter the code **1251795769** ([AnkiWeb page](https://ankiweb.net/shared/info/1251795769)), click OK, and restart Anki.
 
 **From GitHub:** download `anki_eng_ipa.ankiaddon` from the [latest release](https://github.com/nvhai245/anki-eng-ipa/releases/latest), then use *Tools → Add-ons → Install from file…* and restart Anki.
 
