@@ -15,6 +15,8 @@ An English counterpart to AJT Japanese. Type a word and the add-on fills in:
 
 Homographs are handled: *record*, *read* (/ɹiːd/ vs past tense /ɹɛd/), *live*, and so on.
 
+**Documentation:** [User manual](docs/USER_MANUAL.md) · [AnkiWeb listing text](docs/ANKIWEB_LISTING.md)
+
 ## Install
 Download `anki_eng_ipa.ankiaddon` from the [latest release](https://github.com/nvhai245/anki-eng-ipa/releases/latest), then in Anki use *Tools → Add-ons → Install from file…* and restart Anki.
 
