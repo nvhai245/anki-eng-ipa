@@ -128,6 +128,31 @@ def upgrade_note_type(col):
     return mm.update_dict(m)
 
 
+def auto_create() -> None:
+    """Startup: create the note type the first time the add-on runs.
+
+    Only once: if the user later deletes or renames it, it isn't re-created
+    (Tools → English IPA → Create / update note type still works). If a
+    note type with this name already exists, it's left as is.
+    """
+    cfg = config.load()
+    if cfg.notetype_auto_created:
+        return
+    cfg.notetype_auto_created = True
+    config.save(cfg)
+    if mw.col.models.by_name(NOTE_TYPE_NAME):
+        return
+
+    def done(_):
+        ensure_profile()
+        from aqt.utils import tooltip
+
+        tooltip(f"English IPA: added the note type “{NOTE_TYPE_NAME}”. Pick it in Add, type a word, "
+                "press Tab.", period=8000)
+
+    CollectionOp(parent=mw, op=add_note_type).success(done).run_in_background()
+
+
 def offer_upgrade() -> None:
     """Startup: offer (once per version) to add new fields to the bundled note type."""
     cfg = config.load()

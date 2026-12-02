@@ -76,6 +76,7 @@ class Config:
     db_url: str = ""
     db_offer_done: bool = False  # first-run download prompt already shown
     db_update_offered: int = 0  # highest DB data version we've offered to download
+    notetype_auto_created: bool = False  # created on first run; never re-create after that
     notetype_upgrade_offered: int = 0  # highest note type version we've offered to upgrade to
     request_timeout: int = 10
 

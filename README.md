@@ -19,7 +19,7 @@ Homographs are handled: *record*, *read* (/ɹiːd/ vs past tense /ɹɛd/), *live
 Download `anki_eng_ipa.ankiaddon` from the [latest release](https://github.com/nvhai245/anki-eng-ipa/releases/latest), then in Anki use *Tools → Add-ons → Install from file…* and restart Anki.
 
 ## Usage
-1. **Tools → English IPA → Create "English Vocab (IPA)" note type**. Alternatively, map your own note type under *Settings → Profiles*.
+1. On first start, the add-on creates an **"English Vocab (IPA)"** note type (once; if you delete it, it isn't re-created, but *Tools → English IPA → Create / update note type* brings it back). Alternatively, map your own note type under *Settings → Profiles*.
 2. In Add or Edit, type the word and press **Tab**. The fields fill in a moment later.
 3. To regenerate the current note, use the toolbar's **IPA** button or `Ctrl+Alt+E`.
 4. To fill many notes, select them in the Browser and choose **Notes → Generate English Pronunciation**. It's a single undo step.

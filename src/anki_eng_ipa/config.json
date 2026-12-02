@@ -33,6 +33,7 @@
     "db_url": "https://github.com/nvhai245/anki-eng-ipa/releases/latest/download/en_pron.sqlite.gz",
     "db_offer_done": false,
     "db_update_offered": 0,
+    "notetype_auto_created": false,
     "notetype_upgrade_offered": 0,
     "request_timeout": 10
 }

@@ -28,8 +28,9 @@ def _setup_menu() -> None:
 
 
 def _startup_checks() -> None:
-    """One-time prompts: note type upgrade, first DB download, DB update."""
-    for check in (notetype.offer_upgrade, database.offer_on_first_run, database.offer_update):
+    """One-time setup: create the note type, then prompts for upgrade / DB download."""
+    for check in (notetype.auto_create, notetype.offer_upgrade, database.offer_on_first_run,
+                  database.offer_update):
         try:
             check()
         except Exception as exc:  # noqa: BLE001 - never break Anki startup
