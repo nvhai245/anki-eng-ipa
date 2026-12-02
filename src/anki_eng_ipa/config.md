@@ -21,6 +21,8 @@ Each profile maps a note type to fields. A profile applies when the note type's 
 - `ipa_brackets`: `"keep"`, `"slashes"` or `"strip"`.
 - `highlight_stress`: bold the stressed syllable. This only happens when the IPA and the syllables line up.
 - `max_glosses`: number of definitions per part of speech.
+- `audio_source`: `"tts"` (default) puts an Anki text-to-speech tag in the audio fields. Nothing is downloaded; each device speaks the word with its own voice. It plays on macOS, Windows, iOS and Android, but not in Anki on Linux, which has no built-in speech engine. `"wiktionary_then_tts"` uses a real Wiktionary recording where one exists and text-to-speech otherwise. `"wiktionary"` uses recordings only.
+- `tts_voices_us` / `tts_voices_uk`: optional comma-separated preferred voices, e.g. `"Apple_Samantha"`. Anki picks the first one that's installed and falls back to any voice for the language. To list a Mac's voices, run `say -v '?'` in Terminal.
 - `audio_per_pronunciation`: one recording per distinct pronunciation, so *record* gets both the noun and the verb.
 - `untagged_ipa_for_both`: use IPA with no accent label for both US and UK.
 - `use_local_db`: use the offline database if it's installed (`user_files/en_pron.sqlite`).

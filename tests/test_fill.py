@@ -36,7 +36,7 @@ class FakeHttp:
 
 
 def run(src, note, cfg=None, have=lambda f: False, http=None, overwrite=False):
-    cfg = cfg or Config(profiles=[PROFILE])
+    cfg = cfg or Config(profiles=[PROFILE], audio_source="wiktionary")
     needed = fill.needed_targets(note, PROFILE, overwrite)
     res = fill.prepare(fill.source_word(note, PROFILE), needed, cfg, [src], have, http or FakeHttp())
     written = {}
@@ -87,7 +87,7 @@ def test_audio_failure_is_reported_not_raised(fixture_source):
 
 
 def test_first_homograph_only(fixture_source):
-    cfg = Config(profiles=[PROFILE], homograph_mode="first")
+    cfg = Config(profiles=[PROFILE], homograph_mode="first", audio_source="wiktionary")
     _, changes, _ = run(fixture_source, empty_note("record"), cfg=cfg)
     assert changes["IPA_US"] == "/ˈɹɛk.ɚd/"
     assert changes["Audio_US"] == "[sound:eipa_en-us-record-noun.mp3]"
@@ -165,3 +165,42 @@ def test_polite_get_spaces_requests(monkeypatch, no_sleep):
     assert no_sleep == []
     fill.polite_get(ok, "https://kaikki.org/c")  # same host, same instant -> must wait
     assert no_sleep == [fill.MIN_INTERVAL]
+
+
+# ------------------------------------------------------------- TTS audio
+
+def test_tts_mode_writes_tags_without_network(fixture_source):
+    http = FakeHttp()
+    cfg = Config(profiles=[PROFILE])  # default audio_source is "tts"
+    res, changes, written = run(fixture_source, empty_note("Record"), cfg=cfg, http=http)
+    assert http.urls == [] and written == {}
+    assert changes["Audio_US"] == "[anki:tts lang=en_US]record[/anki:tts]"
+    assert changes["Audio_UK"] == "[anki:tts lang=en_GB]record[/anki:tts]"
+    assert fill.download_keys(["audio_us", "ipa_us"], cfg) == []
+
+
+def test_tts_preferred_voices(fixture_source):
+    cfg = Config(profiles=[PROFILE], tts_voices_uk="Apple_Daniel, Apple_Kate")
+    _, changes, _ = run(fixture_source, empty_note("water"), cfg=cfg)
+    assert changes["Audio_UK"] == "[anki:tts lang=en_GB voices=Apple_Daniel,Apple_Kate]water[/anki:tts]"
+    assert changes["Audio_US"] == "[anki:tts lang=en_US]water[/anki:tts]"
+
+
+def test_recording_then_tts_fallback(fixture_source):
+    # "record" has US recordings but no UK one on Wiktionary.
+    cfg = Config(profiles=[PROFILE], audio_source="wiktionary_then_tts")
+    _, changes, _ = run(fixture_source, empty_note("record"), cfg=cfg)
+    assert changes["Audio_US"].startswith("[sound:eipa_en-us-record-noun.mp3]")
+    assert changes["Audio_UK"] == "[anki:tts lang=en_GB]record[/anki:tts]"
+    assert fill.download_keys(["audio_uk"], cfg) == ["audio_uk"]
+
+
+def test_failed_download_falls_back_to_tts(fixture_source):
+    cfg = Config(profiles=[PROFILE], audio_source="wiktionary_then_tts")
+    _, changes, _ = run(fixture_source, empty_note("water"), cfg=cfg, http=FakeHttp(fail=True))
+    assert changes["Audio_US"] == "[anki:tts lang=en_US]water[/anki:tts]"
+
+
+def test_tts_tag_strips_brackets():
+    cfg = Config(profiles=[PROFILE])
+    assert fill.tts_tag("a[b]<c>", "audio_us", cfg) == "[anki:tts lang=en_US]abc[/anki:tts]"

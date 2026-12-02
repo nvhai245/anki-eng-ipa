@@ -117,6 +117,7 @@ class FillResult:
     info: Optional[WordInfo]
     text: dict[str, str] = field(default_factory=dict)  # target key -> HTML
     audio: dict[str, list[AudioFile]] = field(default_factory=dict)  # "audio_us" -> files
+    tts: dict[str, str] = field(default_factory=dict)  # "audio_us" -> [anki:tts] tag
     errors: list[str] = field(default_factory=list)
 
     @property
@@ -165,6 +166,27 @@ def _pick_audio(info: WordInfo, accent: str, cfg: Config) -> list[Audio]:
 # ------------------------------------------------------------------- prepare
 
 AUDIO_KEYS = ("audio_us", "audio_uk")
+TTS_LANG = {"audio_us": "en_US", "audio_uk": "en_GB"}
+AUDIO_SOURCES = ("tts", "wiktionary_then_tts", "wiktionary")
+
+
+def tts_tag(word: str, key: str, cfg: Config) -> str:
+    """Anki text-to-speech tag, spoken by the device's own voice when played.
+
+    Plays on macOS, Windows, iOS and Android; Anki desktop on Linux has no
+    built-in speech engine, so it is silent there.
+    """
+    text = re.sub(r"[\[\]<>]", "", word).strip()
+    voices = (cfg.tts_voices_us if key == "audio_us" else cfg.tts_voices_uk).strip()
+    attrs = f"lang={TTS_LANG[key]}" + (f" voices={voices.replace(' ', '')}" if voices else "")
+    return f"[anki:tts {attrs}]{text}[/anki:tts]"
+
+
+def download_keys(needed: Sequence[str], cfg: Config) -> list[str]:
+    """Audio targets that need a (slow) download from Wikimedia."""
+    if cfg.audio_source == "tts":
+        return []
+    return [k for k in needed if k in AUDIO_KEYS]
 
 
 def prepare(word: str, needed: Sequence[str], cfg: Config, sources: Sequence[Source],
@@ -198,7 +220,11 @@ def prepare(word: str, needed: Sequence[str], cfg: Config, sources: Sequence[Sou
         if key in renderers:
             res.text[key] = renderers[key]()
 
-    if audio:
+    if cfg.audio_source == "tts":
+        for key in needed:
+            if key in AUDIO_KEYS:
+                res.tts[key] = tts_tag(info.word, key, cfg)
+    elif audio:
         fetch_audio(res, needed, cfg, media_have, http_get)
     return res
 
@@ -208,7 +234,7 @@ def fetch_audio(res: FillResult, needed: Sequence[str], cfg: Config,
     """Download the recordings for a looked-up word into ``res.audio`` (slow:
     network, throttled). Safe to call off the main thread."""
     info, word = res.info, res.word
-    if info is None:
+    if info is None or cfg.audio_source == "tts":
         return res
     get = http_get
     for key, accent in (("audio_us", US), ("audio_uk", UK)):
@@ -232,6 +258,8 @@ def fetch_audio(res: FillResult, needed: Sequence[str], cfg: Config,
             except Exception as exc:  # noqa: BLE001
                 res.errors.append(f"{word}: {accent} audio {a.file}: {exc}")
         res.audio[key] = files
+        if not files and cfg.audio_source == "wiktionary_then_tts":
+            res.tts[key] = tts_tag(info.word, key, cfg)
     return res
 
 
@@ -261,4 +289,8 @@ def apply(note_fields: dict[str, str], profile: Profile, res: FillResult,
         value = "".join(tags)
         if note_fields.get(fname) != value:
             out[fname] = value
+    for key, tag in res.tts.items():
+        fname = targets.get(key)
+        if fname and not res.audio.get(key) and note_fields.get(fname) != tag:
+            out[fname] = tag
     return out

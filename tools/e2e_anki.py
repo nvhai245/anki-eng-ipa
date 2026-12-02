@@ -73,21 +73,19 @@ def main() -> int:
         rec = col.get_note(nids[0])
         if "/ɹɪˈkɔɹd/" not in rec["IPA_US"]:
             failures.append("record: verb IPA missing")
-        if "[sound:" not in rec["Audio_US"]:
-            failures.append("record: no US audio")
+        if rec["Audio_US"] != "[anki:tts lang=en_US]record[/anki:tts]":
+            failures.append(f"record: unexpected US audio {rec['Audio_US']!r}")
+        langs = [t.lang for t in rec.cards()[0].answer_av_tags()]
+        print("\ncard 'record' playable TTS tags:", langs)
+        if langs != ["en_US", "en_GB"]:
+            failures.append(f"card TTS tags not recognised by Anki: {langs}")
         if any(col.get_note(n)["Notes"] != "my note" for n in nids):
             failures.append("Notes field was modified")
         if col.get_note(nids[-1])["IPA_US"]:
             failures.append("nonsense word got IPA")
-        media_dir = Path(col.media.dir())
-        files = sorted(p.name for p in media_dir.iterdir())
-        print("\nmedia:", files)
-        for name in files:
-            data = (media_dir / name).read_bytes()
-            if not (data[:3] == b"ID3" or data[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")):
-                failures.append(f"{name} is not an mp3")
-        if not files:
-            failures.append("no media written")
+        files = sorted(p.name for p in Path(col.media.dir()).iterdir())
+        if files:
+            failures.append(f"TTS mode should not download media, got {files}")
 
         # Undo should revert all fills in one step.
         status = col.undo_status()

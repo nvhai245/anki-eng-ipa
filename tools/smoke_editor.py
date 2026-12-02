@@ -57,6 +57,7 @@ class Media:
 
 cfg = json.loads((ROOT / "src/anki_eng_ipa/config.json").read_text())
 cfg["online_lookup"] = False  # prove the text comes from the offline DB
+cfg["audio_source"] = "wiktionary"  # scenarios 1-2 exercise the download path
 
 
 class AddonManager:
@@ -161,6 +162,21 @@ if saved["Audio_US"].count("[sound:") != 2:
     failures.append("audio was not saved to the already-added note")
 if "/ɹɪˈkɔɹd/" not in saved["IPA_US"]:
     failures.append("text missing on the added note")
+
+print("\n[3] Default text-to-speech mode: one step, no downloads")
+cfg["audio_source"] = "tts"
+fill.fetch_audio = orig_fetch
+note3 = col.new_note(nt)
+note3["Word"] = "Water"
+ed3 = FakeEditor(note3)
+editor._editors.add(ed3)
+n_before = len(events)
+editor.on_focus_lost(False, note3, 0)
+log(f"Audio_UK={note3['Audio_UK']!r}")
+if note3["Audio_UK"] != "[anki:tts lang=en_GB]water[/anki:tts]":
+    failures.append(f"TTS tag wrong: {note3['Audio_UK']!r}")
+if ed3.reloads != 1 or any("download" in m for _, m in events[n_before:]):
+    failures.append("TTS mode should fill in a single step without downloading")
 
 col.close()
 print("\nRESULT:", "OK" if not failures else "FAIL\n  " + "\n  ".join(failures))

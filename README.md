@@ -6,7 +6,7 @@ An English counterpart to AJT Japanese. Type a word and the add-on fills in:
 |---|---|
 | IPA (US) | *n., adj.* /ˈɹɛk.ɚd/ · *v.* /ɹɪˈkɔɹd/ |
 | IPA (UK) | *n., adj.* /ˈɹɛk.ɔːd/ · *v.* /ɹɪˈkɔːd/ |
-| Audio (US / UK) | real recordings from Wikimedia Commons, saved as mp3 |
+| Audio (US / UK) | text-to-speech in a US or UK voice, spoken by the device (default), or real Wikimedia Commons recordings (optional) |
 | Syllables | *n., adj.* **rec**·ord · *v.* re·**cord** |
 | POS | noun, adjective, verb |
 | Definition | short definitions, grouped by part of speech |
@@ -28,7 +28,8 @@ Anki 26's experimental Svelte editor (opt-in) doesn't support focus-lost hooks. 
 ## Data sources
 - **Online (default):** each word is fetched on demand from [kaikki.org](https://kaikki.org)'s per-word Wiktionary extracts.
 - **Offline (optional, recommended):** a SQLite database of about 122k words (30 MB) built from the full kaikki dump. The first time you start Anki with the add-on, it asks once whether to download it from this repo's [latest release](https://github.com/nvhai245/anki-eng-ipa/releases/latest). Later you can use *Tools → English IPA → Download offline database*, or *Install offline database from file…*. When present, it's checked first, and online lookup only covers words it doesn't have.
-- **Audio:** always downloaded from `upload.wikimedia.org`, at most one request per second with backoff, because Wikimedia rate-limits bursts. Each recording is downloaded once and reused.
+- **Audio (default): text-to-speech.** The audio fields get `[anki:tts lang=en_US]word[/anki:tts]` (and `en_GB`), so nothing is downloaded. The device's own voice speaks it on macOS, Windows, iPhone/iPad and Android. **Anki on Linux has no built-in speech engine, so these are silent there.**
+- **Audio (optional): Wiktionary recordings** from `upload.wikimedia.org`, either alone or with text-to-speech for words without one (*Settings → Options → Audio*). Wikimedia limits request rates: downloads are spaced 1 s apart with backoff, and you may still hit HTTP 429 when filling many notes. Only about 21% of words have a US recording, and about 3% a UK one.
 
 ### Building the offline database
 ```bash

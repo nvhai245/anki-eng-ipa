@@ -71,7 +71,7 @@ def fill_in_editor(editor: Any, note: Note, *, force: bool, quiet: bool) -> None
         return
     _in_flight.add(key)
     media_have = mw.col.media.have
-    audio_needed = [k for k in needed if k in fill.AUDIO_KEYS]
+    audio_needed = fill.download_keys(needed, cfg)
 
     def word_unchanged() -> bool:
         # The user may have changed the word while we were busy.
@@ -139,6 +139,7 @@ def fill_in_editor(editor: Any, note: Note, *, force: bool, quiet: bool) -> None
         still_empty = fill.needed_targets(note_fields(note), profile, overwrite=force or cfg.overwrite_existing)
         res.text = {}
         res.audio = {k: v for k, v in res.audio.items() if k in still_empty}
+        res.tts = {k: v for k, v in res.tts.items() if k in still_empty}
         changes = fill.apply(note_fields(note), profile, res, mw.col.media.write_data)
         if changes:
             write(changes)

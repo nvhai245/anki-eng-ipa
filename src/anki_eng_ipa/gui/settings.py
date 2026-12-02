@@ -191,6 +191,21 @@ class SettingsDialog(QDialog):
         self.glosses = QSpinBox()
         self.glosses.setRange(1, 10)
         self.glosses.setValue(int(c.max_glosses))
+        self.audio_source = QComboBox()
+        for label, val in (
+            ("Device text-to-speech (no downloads)", "tts"),
+            ("Wiktionary recording, else text-to-speech", "wiktionary_then_tts"),
+            ("Wiktionary recordings only", "wiktionary"),
+        ):
+            self.audio_source.addItem(label, val)
+        self.audio_source.setCurrentIndex(max(0, self.audio_source.findData(c.audio_source)))
+        self.voices_us = QLineEdit(c.tts_voices_us)
+        self.voices_uk = QLineEdit(c.tts_voices_uk)
+        self.voices_us.setPlaceholderText("optional, e.g. Apple_Samantha")
+        self.voices_uk.setPlaceholderText("optional, e.g. Apple_Daniel")
+        tts_note = QLabel("Text-to-speech uses each device's own voices: it plays on macOS, Windows, "
+                          "iPhone/iPad and Android, but Anki on Linux has no built-in speech engine.")
+        tts_note.setWordWrap(True)
         self.audio_all = QCheckBox("One recording per pronunciation (e.g. both 'record' n. and v.)")
         self.audio_all.setChecked(c.audio_per_pronunciation)
         self.untagged = QCheckBox("Use IPA without an accent label for both US and UK")
@@ -203,6 +218,10 @@ class SettingsDialog(QDialog):
         f.addRow("IPA brackets", self.brackets)
         f.addRow(self.stress)
         f.addRow("Definitions per part of speech", self.glosses)
+        f.addRow("Audio", self.audio_source)
+        f.addRow("Preferred US voice(s)", self.voices_us)
+        f.addRow("Preferred UK voice(s)", self.voices_uk)
+        f.addRow(tts_note)
         f.addRow(self.audio_all)
         f.addRow(self.untagged)
         return w
@@ -262,6 +281,9 @@ class SettingsDialog(QDialog):
         c.ipa_brackets = self.brackets.currentData()
         c.highlight_stress = self.stress.isChecked()
         c.max_glosses = self.glosses.value()
+        c.audio_source = self.audio_source.currentData()
+        c.tts_voices_us = self.voices_us.text().strip()
+        c.tts_voices_uk = self.voices_uk.text().strip()
         c.audio_per_pronunciation = self.audio_all.isChecked()
         c.untagged_ipa_for_both = self.untagged.isChecked()
         c.online_lookup = self.online.isChecked()

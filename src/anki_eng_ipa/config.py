@@ -63,6 +63,9 @@ class Config:
     ipa_brackets: str = "keep"
     highlight_stress: bool = True
     max_glosses: int = 3
+    audio_source: str = "tts"  # "tts" | "wiktionary_then_tts" | "wiktionary"
+    tts_voices_us: str = ""  # optional preferred voices, e.g. "Apple_Samantha"
+    tts_voices_uk: str = ""
     audio_per_pronunciation: bool = True
     untagged_ipa_for_both: bool = True
     use_local_db: bool = True
