@@ -27,7 +27,7 @@ from typing import Iterator
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from anki_eng_ipa.core.compact import compact_entry, is_useful  # noqa: E402
-from anki_eng_ipa.core.sources import create_db, decode_entries, encode_entries  # noqa: E402
+from anki_eng_ipa.core.sources import DATA_VERSION, create_db, decode_entries, encode_entries  # noqa: E402
 
 
 def iter_lines(path: Path) -> Iterator[str]:
@@ -93,6 +93,7 @@ def build(src: Path, out: Path, limit: int | None, max_glosses: int, pron_only: 
         "words": str(words),
         "entries": str(entries),
         "pron_only": str(int(pron_only)),
+        "data_version": str(DATA_VERSION),
     }
     conn.executemany("INSERT OR REPLACE INTO meta VALUES (?, ?)", meta.items())
     conn.commit()

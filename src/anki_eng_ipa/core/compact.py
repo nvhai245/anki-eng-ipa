@@ -13,6 +13,7 @@ add-on works with. It is a plain dict so it can be serialised as JSON:
         "glosses": ["To make a record of information.", ...],
         "form_of": ["read"],             # lemma(s) if every sense is an inflection
         "form_label": "simple past and past participle",
+        "vi": [["phonograph record", "đĩa than"], ...],  # Vietnamese translations
     }
 """
 
@@ -107,6 +108,17 @@ def compact_entry(raw: dict[str, Any], max_glosses: int = MAX_GLOSSES) -> dict[s
 
     form_of, form_label = _form_of(senses)
 
+    vi: list[list[str]] = []
+    trs = list(raw.get("translations") or [])
+    for s in senses:
+        trs.extend(s.get("translations") or [])
+    for t in trs:
+        if not isinstance(t, dict) or t.get("lang_code") != "vi" or not t.get("word"):
+            continue
+        pair = [str(t.get("sense") or "").strip(), str(t["word"]).strip()]
+        if pair not in vi:
+            vi.append(pair)
+
     out: dict[str, Any] = {
         "word": word,
         "pos": raw.get("pos") or "",
@@ -116,6 +128,8 @@ def compact_entry(raw: dict[str, Any], max_glosses: int = MAX_GLOSSES) -> dict[s
         "hyph": _hyphenations(raw),
         "glosses": glosses,
     }
+    if vi:
+        out["vi"] = vi
     if form_of:
         out["form_of"] = form_of
         out["form_label"] = form_label

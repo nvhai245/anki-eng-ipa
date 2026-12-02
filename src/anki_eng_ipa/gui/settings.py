@@ -191,6 +191,8 @@ class SettingsDialog(QDialog):
         self.glosses = QSpinBox()
         self.glosses.setRange(1, 10)
         self.glosses.setValue(int(c.max_glosses))
+        self.vietnamese = QCheckBox("Fill Vietnamese translations (the “Tiếng Việt” field)")
+        self.vietnamese.setChecked(c.vietnamese_enabled)
         self.audio_source = QComboBox()
         for label, val in (
             ("Device text-to-speech (no downloads)", "tts"),
@@ -218,6 +220,7 @@ class SettingsDialog(QDialog):
         f.addRow("IPA brackets", self.brackets)
         f.addRow(self.stress)
         f.addRow("Definitions per part of speech", self.glosses)
+        f.addRow(self.vietnamese)
         f.addRow("Audio", self.audio_source)
         f.addRow("Preferred US voice(s)", self.voices_us)
         f.addRow("Preferred UK voice(s)", self.voices_uk)
@@ -281,6 +284,7 @@ class SettingsDialog(QDialog):
         c.ipa_brackets = self.brackets.currentData()
         c.highlight_stress = self.stress.isChecked()
         c.max_glosses = self.glosses.value()
+        c.vietnamese_enabled = self.vietnamese.isChecked()
         c.audio_source = self.audio_source.currentData()
         c.tts_voices_us = self.voices_us.text().strip()
         c.tts_voices_uk = self.voices_uk.text().strip()

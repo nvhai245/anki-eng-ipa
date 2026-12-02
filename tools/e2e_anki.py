@@ -54,7 +54,7 @@ def main() -> int:
             note = col.get_note(nid)
             fields = dict(note.items())
             word = fill.source_word(fields, profile)
-            res = fill.prepare(word, fill.needed_targets(fields, profile, False), cfg, srcs, col.media.have)
+            res = fill.prepare(word, fill.needed_targets(fields, profile, False, cfg), cfg, srcs, col.media.have)
             if res.errors:
                 print("  audio errors:", res.errors)
             for k, v in fill.apply(fields, profile, res, col.media.write_data).items():
@@ -79,6 +79,9 @@ def main() -> int:
         print("\ncard 'record' playable TTS tags:", langs)
         if langs != ["en_US", "en_GB"]:
             failures.append(f"card TTS tags not recognised by Anki: {langs}")
+        print("  record Tiếng Việt:", rec["Tiếng Việt"][:80])
+        if "đĩa than" not in rec["Tiếng Việt"]:
+            failures.append(f"record: Tiếng Việt missing {rec['Tiếng Việt']!r}")
         if any(col.get_note(n)["Notes"] != "my note" for n in nids):
             failures.append("Notes field was modified")
         if col.get_note(nids[-1])["IPA_US"]:

@@ -7,7 +7,7 @@ from typing import Any, Optional
 
 from .core.format import FormatOptions
 
-TARGET_KEYS = ("ipa_us", "ipa_uk", "audio_us", "audio_uk", "syllables", "pos", "definition")
+TARGET_KEYS = ("ipa_us", "ipa_uk", "audio_us", "audio_uk", "syllables", "pos", "definition", "vietnamese")
 TARGET_LABELS = {
     "ipa_us": "IPA (US)",
     "ipa_uk": "IPA (UK)",
@@ -16,6 +16,7 @@ TARGET_LABELS = {
     "syllables": "Syllables",
     "pos": "Part of speech",
     "definition": "Definition",
+    "vietnamese": "Vietnamese (Tiếng Việt)",
 }
 
 
@@ -31,6 +32,7 @@ class Profile:
     syllables: str = ""
     pos: str = ""
     definition: str = ""
+    vietnamese: str = ""
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "Profile":
@@ -63,6 +65,7 @@ class Config:
     ipa_brackets: str = "keep"
     highlight_stress: bool = True
     max_glosses: int = 3
+    vietnamese_enabled: bool = True  # fill the "Tiếng Việt" (Vietnamese translations) field
     audio_source: str = "tts"  # "tts" | "wiktionary_then_tts" | "wiktionary"
     tts_voices_us: str = ""  # optional preferred voices, e.g. "Apple_Samantha"
     tts_voices_uk: str = ""
@@ -72,6 +75,8 @@ class Config:
     online_lookup: bool = True
     db_url: str = ""
     db_offer_done: bool = False  # first-run download prompt already shown
+    db_update_offered: int = 0  # highest DB data version we've offered to download
+    notetype_upgrade_offered: int = 0  # highest note type version we've offered to upgrade to
     request_timeout: int = 10
 
     @classmethod

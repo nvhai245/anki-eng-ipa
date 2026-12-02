@@ -209,3 +209,10 @@ def test_local_db_tried_with_all_spellings_before_online(fixture_source):
     assert on.calls == []  # found locally as "record": no network request
     lookup("xyzzyqq", [fixture_source, on])
     assert on.calls == ["xyzzyqq", "Xyzzyqq"]  # only when the DB has nothing
+
+
+def test_shorten_sense_hint():
+    assert F._shorten("attractive") == "attractive"
+    long = "a procedural plan, usually but not necessarily tabular in nature"
+    out = F._shorten(long)
+    assert out.endswith("…") and len(out) <= 46 and not out[:-1].endswith(" ")

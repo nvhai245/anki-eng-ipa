@@ -12,7 +12,7 @@ from aqt.operations import QueryOp
 from aqt.utils import askUser, getFile, showInfo, showWarning
 
 from .. import config, fill
-from ..core.sources import SCHEMA_VERSION
+from ..core.sources import DATA_VERSION, SCHEMA_VERSION
 from .common import user_files
 
 TITLE = "English IPA"
@@ -117,6 +117,31 @@ def offer_on_first_run() -> None:
         "With it, lookups are instant and work without internet (audio still needs "
         "internet). Without it, words are looked up online one at a time.\n\n"
         "Download it now? You can also do this later from Tools → English IPA.",
+        title=TITLE,
+    ):
+        download(ask=False)
+
+
+def installed_data_version() -> int:
+    try:
+        return int(_validate(db_path()).get("data_version", "1"))
+    except Exception:  # noqa: BLE001 - missing or unreadable
+        return 0
+
+
+def offer_update() -> None:
+    """Ask once per data version to replace an outdated offline DB."""
+    cfg = config.load()
+    if not cfg.use_local_db or not cfg.db_url.strip() or not db_path().is_file():
+        return
+    if installed_data_version() >= DATA_VERSION or cfg.db_update_offered >= DATA_VERSION:
+        return
+    cfg.db_update_offered = DATA_VERSION
+    config.save(cfg)
+    if askUser(
+        "A newer offline database is available (about 30 MB). It adds Vietnamese "
+        "translations for the “Tiếng Việt” field.\n\nDownload it now? You can also do "
+        "this later from Tools → English IPA → Download offline database.",
         title=TITLE,
     ):
         download(ask=False)

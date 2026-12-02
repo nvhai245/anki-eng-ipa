@@ -42,12 +42,21 @@ class SenseGroup:
 
 
 @dataclass
+class ViGroup:
+    """Vietnamese translations for one part of speech, grouped by English sense."""
+
+    label: str
+    senses: list[tuple[str, list[str]]]  # (English sense, [Vietnamese words])
+
+
+@dataclass
 class WordInfo:
     query: str
     word: str  # the headword actually found
     groups: list[PronGroup]
     senses: list[SenseGroup]
     source: str = ""
+    vietnamese: list[ViGroup] = field(default_factory=list)
 
     @property
     def pos_list(self) -> list[str]:
@@ -86,6 +95,7 @@ def _audio_rank(a: Audio) -> tuple[int, int]:
 def build_word_info(query: str, entries: Entries, *, untagged_fallback: bool = True,
                     source: str = "") -> WordInfo:
     groups: list[PronGroup] = []
+    vi_groups: list[ViGroup] = []
     by_key: dict[tuple[tuple[str, ...], tuple[str, ...]], PronGroup] = {}
     senses: list[SenseGroup] = []
 
@@ -100,6 +110,18 @@ def build_word_info(query: str, entries: Entries, *, untagged_fallback: bool = T
                         existing.glosses.append(g)
             else:
                 senses.append(SenseGroup(pos=e.get("pos") or "", label=label, glosses=list(e["glosses"])))
+
+        if e.get("vi"):
+            vg = next((v for v in vi_groups if v.label == label), None)
+            if vg is None:
+                vg = ViGroup(label=label, senses=[])
+                vi_groups.append(vg)
+            for sense, viword in e["vi"]:
+                slot = next((ws for sn, ws in vg.senses if sn == sense), None)
+                if slot is None:
+                    vg.senses.append((sense, [viword]))
+                elif viword not in slot:
+                    slot.append(viword)
 
         us = select_ipa(e.get("ipa") or [], US, untagged_fallback=untagged_fallback)
         uk = select_ipa(e.get("ipa") or [], UK, untagged_fallback=untagged_fallback)
@@ -128,7 +150,7 @@ def build_word_info(query: str, entries: Entries, *, untagged_fallback: bool = T
         g.uk_audio.sort(key=_audio_rank)
 
     return WordInfo(query=query, word=entries[0]["word"] if entries else query,
-                    groups=groups, senses=senses, source=source)
+                    groups=groups, senses=senses, source=source, vietnamese=vi_groups)
 
 
 def lookup(word: str, sources: Sequence[Source], *, untagged_fallback: bool = True) -> Optional[WordInfo]:

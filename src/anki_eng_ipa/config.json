@@ -10,7 +10,8 @@
             "audio_uk": "Audio_UK",
             "syllables": "Syllables",
             "pos": "POS",
-            "definition": "Definition"
+            "definition": "Definition",
+            "vietnamese": "Tiếng Việt"
         }
     ],
     "auto_fill_on_focus_lost": true,
@@ -21,6 +22,7 @@
     "ipa_brackets": "keep",
     "highlight_stress": true,
     "max_glosses": 3,
+    "vietnamese_enabled": true,
     "audio_source": "tts",
     "tts_voices_us": "",
     "tts_voices_uk": "",
@@ -30,5 +32,7 @@
     "online_lookup": true,
     "db_url": "https://github.com/nvhai245/anki-eng-ipa/releases/latest/download/en_pron.sqlite.gz",
     "db_offer_done": false,
+    "db_update_offered": 0,
+    "notetype_upgrade_offered": 0,
     "request_timeout": 10
 }

@@ -62,7 +62,7 @@ def run_bulk(browser: Browser, overwrite: bool) -> None:
                 continue
             fields = note_fields(note)
             word = fill.source_word(fields, profile)
-            needed = fill.needed_targets(fields, profile, overwrite=overwrite)
+            needed = fill.needed_targets(fields, profile, overwrite=overwrite, cfg=cfg)
             if not word or not needed:
                 stats.skipped_full += 1
                 continue

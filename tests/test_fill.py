@@ -12,8 +12,9 @@ def no_sleep(monkeypatch):
 
 PROFILE = Profile(name="t", note_type="English Vocab", source="Word", ipa_us="IPA_US", ipa_uk="IPA_UK",
                   audio_us="Audio_US", audio_uk="Audio_UK", syllables="Syllables", pos="POS",
-                  definition="Definition")
-FIELDS = ["Word", "IPA_US", "IPA_UK", "Audio_US", "Audio_UK", "Syllables", "POS", "Definition", "Notes"]
+                  definition="Definition", vietnamese="Tiếng Việt")
+FIELDS = ["Word", "IPA_US", "IPA_UK", "Audio_US", "Audio_UK", "Syllables", "POS", "Definition",
+          "Tiếng Việt", "Notes"]
 
 
 def empty_note(word, **kw):
@@ -37,7 +38,7 @@ class FakeHttp:
 
 def run(src, note, cfg=None, have=lambda f: False, http=None, overwrite=False):
     cfg = cfg or Config(profiles=[PROFILE], audio_source="wiktionary")
-    needed = fill.needed_targets(note, PROFILE, overwrite)
+    needed = fill.needed_targets(note, PROFILE, overwrite, cfg)
     res = fill.prepare(fill.source_word(note, PROFILE), needed, cfg, [src], have, http or FakeHttp())
     written = {}
 
@@ -204,3 +205,26 @@ def test_failed_download_falls_back_to_tts(fixture_source):
 def test_tts_tag_strips_brackets():
     cfg = Config(profiles=[PROFILE])
     assert fill.tts_tag("a[b]<c>", "audio_us", cfg) == "[anki:tts lang=en_US]abc[/anki:tts]"
+
+
+# ------------------------------------------------------------ Vietnamese
+
+def test_vietnamese_field_filled(fixture_source):
+    _, changes, _ = run(fixture_source, empty_note("water"))
+    vi = changes["Tiếng Việt"]
+    assert vi.startswith('<span class="eipa-pos">n.</span> nước')
+    assert "<br>" in vi and "tưới" in vi  # verb on its own line
+    assert "(inorganic compound H₂O)" in vi
+
+
+def test_vietnamese_can_be_turned_off(fixture_source):
+    cfg = Config(profiles=[PROFILE], vietnamese_enabled=False)
+    _, changes, _ = run(fixture_source, empty_note("water"), cfg=cfg)
+    assert "Tiếng Việt" not in changes and "IPA_US" in changes
+    assert "vietnamese" not in fill.needed_targets(empty_note("water"), PROFILE, False, cfg)
+
+
+def test_vietnamese_single_pos_has_no_label_and_dedupes(fixture_source):
+    _, changes, _ = run(fixture_source, empty_note("cat"))
+    assert changes["Tiếng Việt"].startswith("mèo")
+    assert changes["Tiếng Việt"].count("mèo") == 1

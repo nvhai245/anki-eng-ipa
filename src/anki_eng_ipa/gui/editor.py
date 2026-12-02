@@ -57,7 +57,7 @@ def fill_in_editor(editor: Any, note: Note, *, force: bool, quiet: bool) -> None
         if not quiet:
             notify(f"The “{profile.source}” field is empty.")
         return
-    needed = fill.needed_targets(fields, profile, overwrite=force or cfg.overwrite_existing)
+    needed = fill.needed_targets(fields, profile, overwrite=force or cfg.overwrite_existing, cfg=cfg)
     if not needed:
         if not quiet:
             notify("Nothing to fill: all target fields already have content.")
@@ -136,7 +136,7 @@ def fill_in_editor(editor: Any, note: Note, *, force: bool, quiet: bool) -> None
         if not word_unchanged():
             return
         # Don't clobber audio the user added by hand in the meantime.
-        still_empty = fill.needed_targets(note_fields(note), profile, overwrite=force or cfg.overwrite_existing)
+        still_empty = fill.needed_targets(note_fields(note), profile, overwrite=force or cfg.overwrite_existing, cfg=cfg)
         res.text = {}
         res.audio = {k: v for k, v in res.audio.items() if k in still_empty}
         res.tts = {k: v for k, v in res.tts.items() if k in still_empty}
@@ -212,7 +212,7 @@ def fill_note_in_background(note: Note, *, force: bool, after=None) -> None:
 
     def op(col):
         fields = note_fields(note)
-        needed = fill.needed_targets(fields, profile, overwrite=force or cfg.overwrite_existing)
+        needed = fill.needed_targets(fields, profile, overwrite=force or cfg.overwrite_existing, cfg=cfg)
         word = fill.source_word(fields, profile)
         res = fill.prepare(word, needed, cfg, srcs, col.media.have)
         for fname, value in fill.apply(fields, profile, res, col.media.write_data).items():
@@ -236,7 +236,7 @@ def on_note_will_be_added(col, note: Note, deck_id) -> None:
         if profile is None:
             return
         fields = note_fields(note)
-        needed = fill.needed_targets(fields, profile, overwrite=False)
+        needed = fill.needed_targets(fields, profile, overwrite=False, cfg=cfg)
         if id(note) in _audio_pending:
             # The editor is still downloading these; it saves them to the
             # note once it has been added. Don't block Add downloading twice.

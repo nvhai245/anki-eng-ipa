@@ -129,10 +129,14 @@ def source_word(note_fields: dict[str, str], profile: Profile) -> str:
     return clean_field(note_fields.get(profile.source, ""))
 
 
-def needed_targets(note_fields: dict[str, str], profile: Profile, overwrite: bool) -> list[str]:
-    """Target keys whose field exists in the note and may be written."""
+def needed_targets(note_fields: dict[str, str], profile: Profile, overwrite: bool,
+                   cfg: Optional[Config] = None) -> list[str]:
+    """Target keys whose field exists in the note and may be written
+    (and, given ``cfg``, that are switched on)."""
     out = []
     for key, fname in profile.targets().items():
+        if cfg is not None and key == "vietnamese" and not cfg.vietnamese_enabled:
+            continue
         if fname not in note_fields or fname == profile.source:
             continue
         current = note_fields[fname]
@@ -215,6 +219,7 @@ def prepare(word: str, needed: Sequence[str], cfg: Config, sources: Sequence[Sou
         "syllables": lambda: F.format_syllables_field(info, opts),
         "pos": lambda: F.format_pos(info),
         "definition": lambda: F.format_definitions(info, opts),
+        "vietnamese": lambda: F.format_vietnamese(info, opts),
     }
     for key in needed:
         if key in renderers:

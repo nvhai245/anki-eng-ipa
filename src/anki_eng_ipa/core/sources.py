@@ -17,7 +17,8 @@ Entries = list[dict[str, Any]]
 # http_get(url) -> (status_code, body_bytes); raises on network failure.
 HttpGet = Callable[[str], "tuple[int, bytes]"]
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 1  # table layout
+DATA_VERSION = 2  # contents: 2 = adds Vietnamese translations
 
 
 class Source(Protocol):

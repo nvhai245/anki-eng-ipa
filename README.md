@@ -10,6 +10,7 @@ An English counterpart to AJT Japanese. Type a word and the add-on fills in:
 | Syllables | *n., adj.* **rec**·ord · *v.* re·**cord** |
 | POS | noun, adjective, verb |
 | Definition | short definitions, grouped by part of speech |
+| Tiếng Việt | Vietnamese translations by meaning, e.g. *đĩa than, đĩa hát (phonograph record); kỉ lục (…)*. Can be turned off. |
 | Notes | left alone, for your own notes |
 
 Homographs are handled: *record*, *read* (/ɹiːd/ vs past tense /ɹɛd/), *live*, and so on.

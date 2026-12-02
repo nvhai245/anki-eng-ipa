@@ -65,6 +65,9 @@ dlg.glosses.setValue(5)
 assert dlg.audio_source.currentData() == "tts"
 dlg.audio_source.setCurrentIndex(dlg.audio_source.findData("wiktionary_then_tts"))
 dlg.voices_uk.setText("Apple_Daniel")
+assert dlg.vietnamese.isChecked()
+dlg.vietnamese.setChecked(False)
+assert ed.targets["vietnamese"].currentText() == "Tiếng Việt"
 dlg._add()
 ed.name.setText("My Basic")
 ed.note_type.setCurrentText("Basic")
@@ -76,6 +79,7 @@ dlg.accept()
 cfg = saved["cfg"]
 assert cfg["homograph_mode"] == "first" and cfg["max_glosses"] == 5
 assert cfg["audio_source"] == "wiktionary_then_tts" and cfg["tts_voices_uk"] == "Apple_Daniel"
+assert cfg["vietnamese_enabled"] is False and cfg["profiles"][0]["vietnamese"] == "Tiếng Việt"
 names = [p["name"] for p in cfg["profiles"]]
 assert names == ["English Vocab (IPA)", "My Basic"], names
 basic = cfg["profiles"][1]
